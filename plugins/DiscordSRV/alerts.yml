@@ -129,28 +129,34 @@ Alerts:
   # They are NOT mapped to 'global' and must never be replaced with a public channel ID.
   # The existing config.yml chat/console outputs remain unchanged.
 
-  # PLAYER EVENTS: join / quit / death with location
+  # PLAYER EVENTS: compact action embeds and chat text
   - Trigger: org.bukkit.event.player.PlayerJoinEvent
     Channel: "1572336862331281478"
     Async: false
-    Content: >-
-      **[JOIN]** {username} · `${#event.player.world.name} (${#event.player.location.blockX},${#event.player.location.blockY},${#event.player.location.blockZ})` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
+    Content: ""
     Webhook:
       Enabled: true
       Name: "{username}"
       AvatarUrl: "{embedavatarurl}"
-    Embed: { Enabled: false }
+    Embed:
+      Enabled: true
+      Color: "#57A773"
+      Description: >-
+        **[JOIN]** `${#event.player.world.name} (${#event.player.location.blockX}, ${#event.player.location.blockY}, ${#event.player.location.blockZ})` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
 
   - Trigger: org.bukkit.event.player.PlayerQuitEvent
     Channel: "1572336862331281478"
     Async: false
-    Content: >-
-      **[QUIT]** {username} · `${#event.player.world.name} (${#event.player.location.blockX},${#event.player.location.blockY},${#event.player.location.blockZ})` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
+    Content: ""
     Webhook:
       Enabled: true
       Name: "{username}"
       AvatarUrl: "{embedavatarurl}"
-    Embed: { Enabled: false }
+    Embed:
+      Enabled: true
+      Color: "#80848E"
+      Description: >-
+        **[QUIT]** `${#event.player.world.name} (${#event.player.location.blockX}, ${#event.player.location.blockY}, ${#event.player.location.blockZ})` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
 
   - Trigger: org.bukkit.event.entity.PlayerDeathEvent
     Channel: "1572336862331281478"
@@ -164,7 +170,7 @@ Alerts:
       Enabled: true
       Color: "#D65050"
       Description: >-
-        **[DEATH]** ${#event.entity.name} · `${#event.entity.world.name} (${#event.entity.location.blockX},${#event.entity.location.blockY},${#event.entity.location.blockZ})` · 原因 `${#event.entity.lastDamageCause != null ? #event.entity.lastDamageCause.cause.name() : 'UNKNOWN'}` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
+        **[DEATH]** `${#event.entity.lastDamageCause != null ? #event.entity.lastDamageCause.cause.name() : 'UNKNOWN'}` · `${#event.entity.world.name} (${#event.entity.location.blockX}, ${#event.entity.location.blockY}, ${#event.entity.location.blockZ})` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
 
   # Actual cross-world teleports, including portals and /tp-/mvtp-induced transfers.
   # Origin and destination are taken from the event itself (not the command context).
@@ -173,19 +179,22 @@ Alerts:
     Async: false
     Conditions:
       - "#event.to != null && #event.from.world != #event.to.world"
-    Content: >-
-      **[WORLD]** {username} · `${#event.from.world.name} (${#event.from.blockX},${#event.from.blockY},${#event.from.blockZ})` → `${#event.to.world.name} (${#event.to.blockX},${#event.to.blockY},${#event.to.blockZ})` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
+    Content: ""
     Webhook:
       Enabled: true
       Name: "{username}"
       AvatarUrl: "{embedavatarurl}"
-    Embed: { Enabled: false }
+    Embed:
+      Enabled: true
+      Color: "#5393D4"
+      Description: >-
+        `${#event.from.world.name} (${#event.from.blockX}, ${#event.from.blockY}, ${#event.from.blockZ})` **→** `${#event.to.world.name} (${#event.to.blockX}, ${#event.to.blockY}, ${#event.to.blockZ})` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
 
   # Legacy Bukkit chat event; verify on the actual Paper 26.2 deployment.
   - Trigger: org.bukkit.event.player.AsyncPlayerChatEvent
     Channel: "1572336862331281478"
     Content: >-
-      **[CHAT]** {username} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())} │ ${#event.message}
+      ${#event.message} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
     Webhook:
       Enabled: true
       Name: "{username}"
@@ -200,7 +209,7 @@ Alerts:
     Async: false
     IgnoreCancelled: true
     Content: >-
-      **[DISCORD BROADCAST REQUEST]** ${#event.author.name} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())} │ ${#event.getProcessedMessage().replaceAll('(?<!<@)§(?i)[0-9a-fklmnorx]', '')}
+      ${#event.getProcessedMessage().replaceAll('(?<!<@)§(?i)[0-9a-fklmnorx]', '')} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
     Webhook:
       Enabled: true
       Name: "${#event.author.name}"
@@ -212,7 +221,7 @@ Alerts:
     Channel: "1572336862331281478"
     Async: false
     Content: >-
-      **[TELL]** ${#sender.name} → `${#args.size() > 0 ? #args.get(0) : '(missing)'}` · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())} │ ${#args.size() > 0 ? #allArgs.substring(#args.get(0).length()).trim() : ''}
+      **→ ${#args.size() > 0 ? #args.get(0) : '(missing)'} :** ${#args.size() > 0 ? #allArgs.substring(#args.get(0).length()).trim() : ''} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
     Webhook:
       Enabled: true
       Name: "${#sender.name}"
@@ -225,7 +234,7 @@ Alerts:
     Channel: "1572336862331281478"
     Async: false
     Content: >-
-      **[SAY]** ${#sender.name} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())} │ ${#allArgs}
+      **[SAY]** ${#allArgs} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())}
     Webhook:
       Enabled: true
       Name: "${#sender.name}"
