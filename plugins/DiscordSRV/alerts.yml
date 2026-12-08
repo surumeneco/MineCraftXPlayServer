@@ -192,13 +192,15 @@ Alerts:
       AvatarUrl: "{embedavatarurl}"
     Embed: { Enabled: false }
 
-  # Incoming Discord -> game broadcast (DiscordSRV fires this only without chat hooks).
-  # This records the message *before* broadcasting; final receipt is not guaranteed.
-  - Trigger: github.scarsz.discordsrv.api.events.DiscordGuildMessagePreBroadcastEvent
+  # Incoming Discord -> game broadcast request after DiscordSRV formatting.
+  # This records the processed message before broadcasting; final receipt is not guaranteed.
+  # getProcessedMessage() returns legacy text in DiscordSRV 1.30.5 without SpEL type lookup.
+  - Trigger: github.scarsz.discordsrv.api.events.DiscordGuildMessagePostProcessEvent
     Channel: "1572336862331281478"
     Async: false
+    IgnoreCancelled: true
     Content: >-
-      **[DISCORD BROADCAST REQUEST]** ${#event.author.name} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())} │ ${T(github.scarsz.discordsrv.util.MessageUtil).stripLegacySectionOnly(T(github.scarsz.discordsrv.util.MessageUtil).toLegacy(#event.message))}
+      **[DISCORD BROADCAST REQUEST]** ${#event.author.name} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())} │ ${#event.getProcessedMessage().replaceAll('(?<!<@)§(?i)[0-9a-fklmnorx]', '')}
     Webhook:
       Enabled: true
       Name: "${#event.author.name}"
