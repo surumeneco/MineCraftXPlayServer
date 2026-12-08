@@ -198,7 +198,7 @@ Alerts:
     Channel: "1572336862331281478"
     Async: false
     Content: >-
-      **[DISCORD BROADCAST REQUEST]** ${#event.author.name} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())} │ ${T(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer).plainText().serialize(#event.message)}
+      **[DISCORD BROADCAST REQUEST]** ${#event.author.name} · ${new java.text.SimpleDateFormat('yyyy/MM/dd HH:mm:ss').format(new java.util.Date())} │ ${T(github.scarsz.discordsrv.util.MessageUtil).stripLegacySectionOnly(T(github.scarsz.discordsrv.util.MessageUtil).toLegacy(#event.message))}
     Webhook:
       Enabled: true
       Name: "${#event.author.name}"
